@@ -1,585 +1,284 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Rumah Adat Parepare – Tur Virtual</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-
-  <style>
-    @keyframes pageEnter {
-      from { opacity: 0; transform: translateY(35px) scale(0.98); filter: blur(3px); }
-      to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
-    }
-
-    @keyframes pageLeave {
-      from { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
-      to { opacity: 0; transform: translateY(-35px) scale(0.98); filter: blur(3px); }
-    }
-
-    .page-transition { animation: pageEnter 650ms ease both; }
-    .page-transition.is-leaving { animation: pageLeave 450ms ease both; }
-
-    .page-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(24, 24, 27, 0);
-      pointer-events: none;
-      transition: background 450ms ease;
-      z-index: 9999;
-    }
-
-    .page-overlay.is-active { background: rgba(24, 24, 27, 0.22); }
-
-    .pressable {
-      transition: transform 180ms ease, box-shadow 180ms ease;
-    }
-
-    .pressable:active { transform: scale(0.97); }
-
-    body.menu-open { overflow: hidden; }
-
-    .side-menu {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 300px;
-      height: 100vh;
-      padding: 110px 24px 24px;
-      background: #f7f1e8;
-      border-right: 1px solid rgba(245, 158, 11, 0.35);
-      box-shadow: 20px 0 50px rgba(120, 53, 15, 0.12);
-      transform: translateX(-100%);
-      transition: transform 350ms ease;
-      z-index: 48;
-      overflow-y: auto;
-    }
-
-    .side-menu.open { transform: translateX(0); }
-
-    .menu-link {
-      display: block;
-      padding: 14px 16px;
-      border-radius: 14px;
-      transition: background 250ms ease, color 250ms ease, transform 250ms ease;
-    }
-
-    .menu-link:hover {
-      background: #fef3c7;
-      color: #92400e;
-      transform: translateX(4px);
-    }
-
-    .menu-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(24, 24, 27, 0);
-      pointer-events: none;
-      transition: background 350ms ease;
-      z-index: 40;
-    }
-
-    .menu-backdrop.open {
-      background: rgba(24, 24, 27, 0.22);
-      pointer-events: auto;
-    }
-
-    .carousel-container {
-      position: relative;
-      height: 430px;
-      overflow: hidden;
-    }
-
-    .carousel-card {
-      position: absolute;
-      top: 25px;
-      left: 50%;
-      width: 340px;
-      min-height: 350px;
-      padding: 28px;
-      border-radius: 30px;
-      border: 1px solid rgba(245, 158, 11, 0.35);
-      background: rgba(255, 255, 255, 0.96);
-      color: #18181b;
-      text-decoration: none;
-      box-shadow: 0 18px 45px rgba(120, 53, 15, 0.10);
-      transition:
-        transform 550ms cubic-bezier(.22, 1, .36, 1),
-        opacity 550ms ease,
-        filter 550ms ease,
-        box-shadow 550ms ease,
-        border-color 550ms ease;
-    }
-
-    .carousel-card h4 {
-      margin-top: 22px;
-      margin-bottom: 14px;
-      font-size: 22px;
-      font-weight: 800;
-    }
-
-    .carousel-card p {
-      color: #52525b;
-      line-height: 1.8;
-      font-size: 14px;
-    }
-
-    .carousel-card span {
-      display: inline-flex;
-      margin-top: 28px;
-      padding: 10px 16px;
-      border-radius: 12px;
-      background: #b45309;
-      color: white;
-      font-size: 14px;
-      font-weight: 700;
-      transition: transform 300ms ease, background 300ms ease;
-    }
-
-    .carousel-card .icon-box {
-      width: 58px;
-      height: 58px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 18px;
-      background: #fef3c7;
-      font-size: 30px;
-      transition: transform 300ms ease, background 300ms ease;
-    }
-
-    .carousel-card.is-active {
-      transform: translateX(-50%) scale(1);
-      opacity: 1;
-      z-index: 5;
-      filter: blur(0);
-      box-shadow: 0 25px 65px rgba(120, 53, 15, 0.22);
-      border-color: #d97706;
-    }
-
-    .carousel-card:hover {
-      transform: translateX(-50%) scale(1.04);
-      box-shadow: 0 32px 80px rgba(120, 53, 15, 0.28);
-      border-color: #b45309;
-    }
-
-    .carousel-card.is-left {
-      transform: translateX(-145%) scale(0.82) rotateY(10deg);
-      opacity: 0.62;
-      z-index: 3;
-      filter: blur(0.5px);
-    }
-
-    .carousel-card.is-right {
-      transform: translateX(45%) scale(0.82) rotateY(-10deg);
-      opacity: 0.62;
-      z-index: 3;
-      filter: blur(0.5px);
-    }
-
-    .carousel-card.is-hidden {
-      transform: translateX(-50%) scale(0.65);
-      opacity: 0;
-      z-index: 1;
-      pointer-events: none;
-      filter: blur(3px);
-    }
-
-    .carousel-card:hover .icon-box {
-      transform: scale(1.12) rotate(4deg);
-      background: #fde68a;
-    }
-
-    .carousel-card:hover span {
-      background: #92400e;
-      transform: translateY(-3px);
-    }
-
-    @media (max-width: 768px) {
-      .carousel-container { height: 400px; }
-      .carousel-card { width: 280px; min-height: 345px; }
-      .carousel-card.is-left { transform: translateX(-122%) scale(0.75); }
-      .carousel-card.is-right { transform: translateX(22%) scale(0.75); }
-
-      #prevCard,
-      #nextCard {
-        width: 48px;
-        height: 48px;
-        font-size: 20px;
-      }
-
-      #prevCard { left: -4px; }
-      #nextCard { right: -4px; }
-    }
-
-    @media (max-width: 640px) {
-      .side-menu {
-        width: 260px;
-        padding: 105px 20px 24px;
-      }
-
-      .carousel-container { height: 380px; }
-
-      .carousel-card {
-        width: 260px;
-        min-height: 320px;
-        top: 15px;
-        padding: 20px;
-      }
-
-      .carousel-card h4 {
-        font-size: 18px;
-        margin-top: 16px;
-        margin-bottom: 10px;
-      }
-
-      .carousel-card p {
-        font-size: 13px;
-        line-height: 1.6;
-      }
-    }
-
-    @media (max-width: 480px) {
-      .carousel-container { height: 360px; }
-
-      .carousel-card {
-        width: 240px;
-        min-height: 300px;
-        top: 10px;
-        padding: 16px;
-      }
-
-      .carousel-card h4 { font-size: 16px; }
-      .carousel-card p { font-size: 12px; }
-
-      .carousel-card span {
-        font-size: 11px;
-        padding: 6px 10px;
-      }
-
-      .carousel-card .icon-box {
-        width: 45px;
-        height: 45px;
-        font-size: 20px;
-      }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Artikel Rumah Adat Parepare – Virtual Tour, Model 3D, dan Video Drone</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+@keyframes pageEnter { from { opacity: 0; transform: translateY(35px) scale(0.98); filter: blur(3px); } to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); } }
+@keyframes pageLeave { from { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); } to { opacity: 0; transform: translateY(-35px) scale(0.98); filter: blur(3px); } }
+@keyframes fadeSlideUp { from { opacity: 0; transform: translateY(25px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes softZoom { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }
+.page-transition { opacity: 1; transform: translateY(0) scale(1); animation: pageEnter 650ms ease both; }
+.page-transition.is-leaving { animation: pageLeave 450ms ease both; }
+.page-overlay { position: fixed; inset: 0; background: rgba(24,24,27,0); pointer-events: none; transition: background 450ms ease; z-index: 9999; }
+.page-overlay.is-active { background: rgba(24,24,27,0.08); }
+header { animation: fadeSlideUp 650ms ease both; }
+main { animation: fadeSlideUp 850ms ease both; animation-delay: 120ms; }
+footer { animation: fadeSlideUp 900ms ease both; animation-delay: 180ms; }
+.article-card, .box, figure { animation: softZoom 800ms ease both; }
+.pressable { transition: transform 180ms ease, box-shadow 180ms ease; }
+.pressable:active { transform: scale(0.97); }
+body.menu-open { overflow: hidden; }
+.side-menu { position: fixed; top: 0; left: 0; width: 280px; height: 100vh; padding: 110px 24px 24px; background: #f7f1e8; border-right: 1px solid rgba(180,83,9,0.25); box-shadow: 20px 0 50px rgba(120,53,15,0.15); transform: translateX(-100%); transition: transform 350ms ease; z-index: 48; overflow-y: auto; }
+.side-menu.open { transform: translateX(0); }
+.menu-backdrop { position: fixed; inset: 0; background: rgba(24,24,27,0); pointer-events: none; transition: background 350ms ease; z-index: 40; }
+.menu-backdrop.open { background: rgba(24,24,27,0.25); pointer-events: auto; }
+.menu-link { display: block; padding: 14px 16px; border-radius: 14px; font-weight: 600; color: #3f3f46; transition: 250ms ease; }
+.menu-link:hover { background: #fef3c7; color: #92400e; transform: translateX(4px); }
+.content h2 { font-size: 2rem; font-weight: 800; color: #92400e; border-bottom: 4px solid #b45309; padding-bottom: 10px; margin-top: 45px; margin-bottom: 18px; letter-spacing: 0.5px; }
+.content h3 { font-size: 1.45rem; font-weight: 700; color: #b45309; border-left: 6px solid #b45309; padding-left: 14px; margin-top: 30px; margin-bottom: 12px; }
+.content h4 { font-size: 1.2rem; font-weight: 700; color: #78350f; margin-top: 22px; margin-bottom: 8px; }
+.content p { font-size: 1.08rem; line-height: 1.9; margin-bottom: 16px; color: #27272a; text-align: justify; }
+.content ul, .content ol { margin-left: 24px; margin-bottom: 18px; }
+.content ul { list-style-type: disc; }
+.content ol { list-style-type: decimal; }
+.content li { font-size: 1.05rem; line-height: 1.8; margin-bottom: 6px; }
+.box, .article-card { background: #fef3c7; border: 1px solid #f59e0b; border-left: 6px solid #b45309; padding: 18px; border-radius: 14px; margin: 18px 0; color: #451a03; }
+.article-card p { color: #451a03; margin-bottom: 0; }
+.references li { word-break: break-word; }
+.hero-carousel-wrap { position: relative; max-width: 760px; margin: 34px auto 0; }
+.hero-carousel-container { position: relative; height: 310px; overflow: hidden; }
+.hero-carousel-card { position: absolute; top: 18px; left: 50%; width: 300px; min-height: 250px; padding: 24px; border-radius: 28px; border: 1px solid rgba(245,158,11,0.42); background: rgba(255,255,255,0.95); color: #18181b; text-decoration: none; box-shadow: 0 18px 45px rgba(0,0,0,0.22); transition: transform 550ms cubic-bezier(.22,1,.36,1), opacity 550ms ease, filter 550ms ease, box-shadow 550ms ease, border-color 550ms ease; }
+.hero-carousel-card .icon-box { width: 58px; height: 58px; display: flex; align-items: center; justify-content: center; border-radius: 18px; background: #fef3c7; font-size: 30px; transition: transform 300ms ease, background 300ms ease; }
+.hero-carousel-card h4 { margin-top: 18px; margin-bottom: 10px; font-size: 21px; font-weight: 800; color: #18181b; }
+.hero-carousel-card p { color: #52525b; line-height: 1.7; font-size: 14px; margin: 0; text-align: left; }
+.hero-carousel-card span { display: inline-flex; margin-top: 20px; padding: 9px 15px; border-radius: 12px; background: #b45309; color: white; font-size: 13px; font-weight: 700; transition: transform 300ms ease, background 300ms ease; }
+.hero-carousel-card.is-active { transform: translateX(-50%) scale(1); opacity: 1; z-index: 5; filter: blur(0); border-color: #f59e0b; box-shadow: 0 25px 65px rgba(0,0,0,0.35); }
+.hero-carousel-card.is-left { transform: translateX(-138%) scale(0.82) rotateY(10deg); opacity: 0.72; z-index: 3; filter: blur(0.4px); }
+.hero-carousel-card.is-right { transform: translateX(38%) scale(0.82) rotateY(-10deg); opacity: 0.72; z-index: 3; filter: blur(0.4px); }
+.hero-carousel-card.is-hidden { transform: translateX(-50%) scale(0.65); opacity: 0; z-index: 1; pointer-events: none; filter: blur(3px); }
+.hero-carousel-card:hover .icon-box { transform: scale(1.12) rotate(4deg); background: #fde68a; }
+.hero-carousel-card:hover span { background: #92400e; transform: translateY(-3px); }
+.hero-carousel-card.is-active:hover { transform: translateX(-50%) scale(1.04); }
+.hero-carousel-card.is-left:hover { transform: translateX(-138%) scale(0.86) rotateY(10deg); opacity: 0.86; }
+.hero-carousel-card.is-right:hover { transform: translateX(38%) scale(0.86) rotateY(-10deg); opacity: 0.86; }
+.hero-card-arrow { position: absolute; top: 50%; transform: translateY(-50%); z-index: 12; height: 52px; width: 52px; border-radius: 999px; background: rgba(255,255,255,0.94); border: 1px solid rgba(245,158,11,0.55); box-shadow: 0 12px 30px rgba(0,0,0,0.22); color: #92400e; font-size: 26px; font-weight: 800; transition: transform 250ms ease, background 250ms ease, color 250ms ease; }
+.hero-card-arrow:hover { background: #fef3c7; color: #78350f; }
+.hero-card-arrow:active { transform: translateY(-50%) scale(0.94); }
+#prevHeroCard { left: 0; }
+#nextHeroCard { right: 0; }
+.hero-image { border-radius: 26px; border: 1px solid #f3d19c; box-shadow: 0 18px 45px rgba(120,53,15,0.15); }
+@media (max-width: 768px) { .hero-carousel-wrap { max-width: 100%; } .hero-carousel-container { height: 300px; } .hero-carousel-card { width: 260px; min-height: 245px; padding: 20px; } .hero-carousel-card.is-left { transform: translateX(-122%) scale(0.76); } .hero-carousel-card.is-right { transform: translateX(22%) scale(0.76); } .hero-card-arrow { height: 44px; width: 44px; font-size: 20px; } #prevHeroCard { left: 4px; } #nextHeroCard { right: 4px; } }
+@media (max-width: 480px) { .hero-carousel-container { height: 285px; } .hero-carousel-card { width: 235px; min-height: 235px; padding: 18px; } .hero-carousel-card h4 { font-size: 17px; } .hero-carousel-card p { font-size: 12px; line-height: 1.55; } .hero-carousel-card span { font-size: 11px; padding: 7px 10px; } .hero-carousel-card .icon-box { width: 46px; height: 46px; font-size: 22px; } }
+@media (max-width: 640px) { .content h2 { font-size: 1.55rem; } .content h3 { font-size: 1.25rem; } .content p { font-size: 1rem; } }
+</style>
 </head>
-
 <body class="bg-[#f7f1e8] text-zinc-800 antialiased page-transition">
-
-  <header class="sticky top-0 z-50 border-b border-amber-200/70 bg-[#f7f1e8]/95 backdrop-blur-md">
-    <div class="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 py-4 flex items-center justify-between">
-      <div class="flex items-center gap-4">
-        <button 
-          id="menuBtn"
-          type="button"
-          class="pressable inline-flex h-12 w-12 items-center justify-center rounded-xl border border-amber-200 bg-white/80 text-zinc-800 shadow-sm hover:bg-amber-100 transition relative z-50"
-          aria-label="Buka menu"
-        >
-          <span id="menuIcon" class="text-3xl leading-none">☰</span>
-        </button>
-
-        <div>
-          <h1 class="text-lg sm:text-xl font-bold text-zinc-900">
-            Rumah Adat Parepare
-          </h1>
-          <p class="text-xs tracking-[0.25em] text-amber-700">
-            Rumah Adat Bugis
-          </p>
-        </div>
-      </div>
-
-      <img 
-        src="assets/images/logo.png" 
-        alt="Logo Lembaga"
-        class="h-12 w-12 object-contain shrink-0"
-      >
-    </div>
-  </header>
-
-  <div id="menuBackdrop" class="menu-backdrop"></div>
-
-  <aside id="mobileMenu" class="side-menu">
-    <nav class="flex flex-col gap-3 text-sm font-semibold text-zinc-700">
-      <a href="#" class="menu-link">Beranda</a>
-      <a href="vtour.html" class="menu-link">Tur Virtual</a>
-      <a href="article.html" class="menu-link">Artikel Matematika</a>
-      <a href="projectivegeometry.html" class="menu-link">Projective Geometry</a>
-      <a href="3dmodel.html" class="menu-link">3D Desain</a>
-      <a href="videodrone.html" class="menu-link">Video Dokumentasi</a>
-    </nav>
-  </aside>
-
-  <section class="relative min-h-[88vh] flex items-center overflow-hidden">
-    <img
-      src="assets/images/main_img.jpg"
-      alt="Rumah Adat Bugis Parepare – tampak depan"
-      class="absolute inset-0 h-full w-full object-cover scale-105"
-    />
-
-    <div class="absolute inset-0 bg-gradient-to-b from-black/65 via-black/55 to-black/75"></div>
-
-    <div class="relative max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 w-full">
-      <div class="max-w-4xl mx-auto text-center text-white py-20">
-        <span class="inline-flex items-center rounded-full border border-amber-300/70 bg-black/10 px-5 py-2 text-xs sm:text-sm uppercase tracking-[0.2em] text-amber-200 shadow-lg mb-6">
-          Rumah Panggung Tradisional Bugis
-        </span>
-
-        <h2 class="text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight tracking-tight mb-6">
-          Menjelajahi Rumah Adat Parepare melalui Tur Virtual 360°
-        </h2>
-
-        <p class="max-w-3xl mx-auto text-sm sm:text-base lg:text-lg text-stone-200 leading-7 sm:leading-8 mb-8 text-justify">
-          Jelajahi keindahan arsitektur <strong>Rumah Adat Parepare</strong> melalui tur virtual 360°. Rumah panggung kayu tradisional ini mencerminkan kecerdasan lokal masyarakat Bugis dalam menggabungkan nilai budaya dan prinsip-prinsip matematika seperti geometri, proporsi, dan simetri. Setiap tiang, tangga, dan atapnya bukan sekadar elemen fisik, tetapi juga simbol filosofi keseimbangan antara manusia, alam, dan Sang Pencipta.
-        </p>
-
-        <div class="flex flex-col sm:flex-row justify-center gap-4">
-          <a href="vtour.html"
-             class="pressable inline-flex items-center justify-center rounded-xl bg-amber-700 px-7 py-3.5 text-sm sm:text-base font-semibold text-white shadow-xl shadow-amber-900/20 transition duration-300 hover:bg-amber-800 hover:-translate-y-0.5">
-            Masuk ke Tur Virtual
-          </a>
-
-          <a href="article.html"
-             class="pressable inline-flex items-center justify-center rounded-xl border border-amber-200 px-7 py-3.5 text-sm sm:text-base font-semibold text-amber-100 transition duration-300 hover:bg-white hover:text-zinc-900">
-            Baca Artikel Matematika
-          </a>
-        </div>
+<header class="sticky top-0 z-50 bg-[#f7f1e8]/95 backdrop-blur-md border-b border-amber-200">
+  <div class="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+    <div class="flex items-center gap-4">
+      <button id="menuBtn" type="button" class="pressable inline-flex h-12 w-12 items-center justify-center rounded-xl border border-amber-200 bg-white/80 text-zinc-800 shadow-sm hover:bg-amber-100 transition relative z-50" aria-label="Buka menu">
+        <span id="menuIcon" class="text-3xl leading-none">☰</span>
+      </button>
+      <div>
+        <h1 class="text-lg sm:text-xl font-bold text-zinc-900">Rumah Adat Parepare</h1>
+        <p class="text-xs tracking-[0.25em] text-amber-700">UPT Taman Budaya Benteng Somba Opu</p>
       </div>
     </div>
-  </section>
+    <img src="assets/images/logo.png" alt="Logo" class="h-12 w-12 object-contain">
+  </div>
+</header>
 
-  <main class="py-16 sm:py-20">
+<div id="menuBackdrop" class="menu-backdrop"></div>
+<aside id="mobileMenu" class="side-menu">
+  <nav class="flex flex-col gap-3 text-sm">
+    <a href="index.html" class="menu-link">Artikel Rumah Adat</a>
+    <a href="vtour.html" class="menu-link">Tur Virtual</a>
+    <a href="3dmodel.html" class="menu-link">3D Desain</a>
+    <a href="videodrone.html" class="menu-link">Video Drone</a>
+  </nav>
+</aside>
 
-    <section class="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
-      <div class="max-w-3xl mx-auto text-center mb-10 sm:mb-14">
-        <p class="text-sm uppercase tracking-[0.25em] text-amber-700 mb-3">
-          Eksplorasi Utama
-        </p>
-
-        <h3 class="text-3xl sm:text-4xl font-bold text-zinc-900 mb-4 leading-tight">
-          Jelajahi Lebih Jauh Rumah Adat Parepare dari Perspektif Matematika
-        </h3>
-
-        <p class="text-zinc-600 leading-7 sm:leading-8 text-justify">
-          Setiap fitur dirancang untuk membantu pengunjung memahami keterkaitan antara budaya Bugis, arsitektur rumah panggung, dan konsep matematika seperti geometri, proporsi, simetri, trigonometri, serta keseimbangan visual pada Rumah Adat Parepare.
-        </p>
-      </div>
-
-      <div class="relative max-w-6xl mx-auto">
-        <button id="prevCard"
-          class="absolute left-[-20px] top-1/2 -translate-y-1/2 z-10 h-14 w-14 rounded-full bg-white border border-amber-300 shadow-md text-2xl text-amber-700 hover:bg-amber-100 transition">
-          ‹
-        </button>
-
-        <button id="nextCard"
-          class="absolute right-[-20px] top-1/2 -translate-y-1/2 z-10 h-14 w-14 rounded-full bg-white border border-amber-300 shadow-md text-2xl text-amber-700 hover:bg-amber-100 transition">
-          ›
-        </button>
-
-        <div class="relative overflow-hidden carousel-container">
-          <div id="cardCarousel" class="relative h-full">
-
-            <a href="vtour.html" class="carousel-card" data-index="0">
+<section class="relative min-h-[88vh] flex items-center overflow-hidden">
+  <img src="assets/images/06.jpg" alt="Rumah Adat Parepare – tampak utama" class="absolute inset-0 h-full w-full object-cover scale-105" />
+  <div class="absolute inset-0 bg-gradient-to-b from-black/65 via-black/55 to-black/75"></div>
+  <div class="relative max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 w-full">
+    <div class="max-w-4xl mx-auto text-center text-white py-20">
+      <span class="inline-flex items-center rounded-full border border-amber-300/70 bg-black/10 px-5 py-2 text-xs sm:text-sm uppercase tracking-[0.2em] text-amber-200 shadow-lg mb-6">Kawasan Rumah Adat Benteng Somba Opu</span>
+      <h2 class="text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight tracking-tight mb-6">Menjelajahi Rumah Adat Parepare melalui Tur Virtual 360°</h2>
+      <p class="max-w-3xl mx-auto text-sm sm:text-base lg:text-lg text-stone-200 leading-7 sm:leading-8 mb-8 text-justify">Jelajahi Rumah Adat Parepare dalam tur virtual 360°. Rumah adat Parepare yang berada di kawasan Benteng Somba Opu merupakan salah satu representasi budaya masyarakat Bugis pesisir yang memiliki sejarah panjang dalam aktivitas perdagangan dan pelayaran. Bangunan ini mencerminkan karakter rumah panggung Bugis yang adaptif terhadap lingkungan tropis dan pesisir, sekaligus memuat nilai sosial, filosofi ruang, dan identitas budaya yang diwariskan secara turun-temurun.</p>
+      <div class="hero-carousel-wrap" aria-label="Fitur eksplorasi Rumah Adat Parepare">
+        <button id="prevHeroCard" class="hero-card-arrow" type="button" aria-label="Card sebelumnya">‹</button>
+        <button id="nextHeroCard" class="hero-card-arrow" type="button" aria-label="Card berikutnya">›</button>
+        <div class="hero-carousel-container">
+          <div id="heroCardCarousel" class="relative h-full">
+            <a href="vtour.html" class="hero-carousel-card" data-index="0">
               <div class="icon-box">🧭</div>
-              <h4>Tur Virtual</h4>
-              <p>Masuki panorama 360° Rumah Adat Bugis Parepare dan jelajahi seluruh sudut bangunannya.</p>
+              <h4>Jelajah Virtual Tour</h4>
+              <p>Masuki tur virtual 360° untuk melihat suasana dan bagian-bagian Rumah Adat Parepare secara interaktif.</p>
               <span>Masuk Tur</span>
             </a>
-
-            <a href="article.html" class="carousel-card" data-index="1">
-              <div class="icon-box">📘</div>
-              <h4>Artikel Matematika</h4>
-              <p>Pelajari bagaimana konsep geometri, simetri, dan trigonometri diterapkan dalam arsitektur Bugis.</p>
-              <span>Baca Artikel</span>
-            </a>
-
-            <a href="projectivegeometry.html" class="carousel-card" data-index="2">
-              <div class="icon-box">📐</div>
-              <h4>Projective Geometry</h4>
-              <p>Pelajari projective geometry dari rumah adat Parepare melalui bentuk dan perspektif bangunannya.</p>
-              <span>Pelajari</span>
-            </a>
-
-            <a href="3dmodel.html" class="carousel-card" data-index="3">
+            <a href="3dmodel.html" class="hero-carousel-card" data-index="1">
               <div class="icon-box">🏗️</div>
-              <h4>3D Desain</h4>
-              <p>Lihat model 3D Rumah Adat Parepare untuk memahami detail konstruksi dan filosofi desainnya.</p>
+              <h4>Model 3D</h4>
+              <p>Lihat bentuk Rumah Adat Parepare melalui model 3D agar detail struktur bangunan lebih mudah diamati.</p>
               <span>Lihat Model</span>
             </a>
-
-            <a href="videodrone.html" class="carousel-card" data-index="4">
+            <a href="videodrone.html" class="hero-carousel-card" data-index="2">
               <div class="icon-box">🎥</div>
-              <h4>Video Dokumentasi</h4>
-              <p>Tonton video ringkas Rumah Adat Bugis Parepare.</p>
-              <span>Putar Video</span>
+              <h4>Video Drone</h4>
+              <p>Tonton tampilan Rumah Adat Parepare dari sudut pandang udara untuk memahami bentuk kawasan secara menyeluruh.</p>
+              <span>Lihat Video</span>
             </a>
-
           </div>
         </div>
       </div>
-    </section>
-
-    <section class="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 mt-20">
-      <div class="rounded-[30px] border border-amber-100 bg-white p-8 shadow-sm max-w-4xl mx-auto">
-        <p class="text-sm uppercase tracking-[0.2em] text-amber-700 mb-3">
-          Tentang Rumah Adat Parepare
-        </p>
-
-        <h3 class="text-3xl sm:text-4xl font-bold text-zinc-900 mb-5 leading-tight">
-          Rumah Adat Parepare sebagai Media Pembelajaran Berbasis Etnomatematika
-        </h3>
-
-        <p class="text-zinc-600 leading-7 sm:leading-8 mb-5 text-justify">
-          <strong>Rumah Adat Parepare</strong> adalah rumah panggung khas masyarakat Bugis di Sulawesi Selatan, termasuk di wilayah Parepare. Struktur bangunannya terbuat dari kayu keras dengan tiang penopang berbentuk balok, lantai papan, dan kolong yang digunakan untuk sirkulasi udara serta perlindungan dari banjir.
-        </p>
-
-        <p class="text-zinc-600 leading-7 sm:leading-8 mb-5 text-justify">
-          Bidang atapnya berbentuk segitiga sama kaki, yang secara matematis dirancang untuk kestabilan dan sirkulasi udara tropis. Elemen seperti <em>serambi depan</em>, <em>ruang utama</em>, dan <em>tangga tengah</em> disusun berdasarkan prinsip simetri dan proporsi agar tercapai keseimbangan visual serta fungsional. Setiap ukuran—tinggi tiang, panjang tangga, lebar pintu—ditentukan dengan perhitungan rasional yang diwariskan turun-temurun.
-        </p>
-
-        <p class="text-zinc-600 leading-7 sm:leading-8 text-justify">
-          Rumah ini tidak hanya berfungsi sebagai tempat tinggal, tetapi juga sebagai cerminan filosofi hidup masyarakat Bugis tentang keharmonisan antara manusia, alam, dan Tuhan. Melalui tur virtual ini, pengunjung dapat melihat bagaimana aspek-aspek matematika hidup dalam setiap detail arsitektur tradisional.
-        </p>
-      </div>
-    </section>
-
-  </main>
-
-  <footer class="mt-20 bg-zinc-900 text-zinc-300">
-    <div class="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 py-8 flex flex-col md:flex-row justify-between gap-3 text-sm">
-      <p>© 2025 · Tur Virtual Rumah Adat Bugis Parepare</p>
-
-      <p>
-        <a 
-          href="https://rifanarrifki1179-dev.github.io/benteng_somba_opu/" 
-          target="_blank"
-          class="text-amber-400 hover:text-amber-300 underline underline-offset-4 transition"
-        >
-          Benteng Somba Opu
-        </a>
-      </p>
     </div>
-  </footer>
+  </div>
+</section>
 
-  <div id="pageOverlay" class="page-overlay"></div>
+<main class="max-w-5xl mx-auto px-6 py-12 content">
+  <section class="text-center mb-14">
+    <p class="inline-flex items-center justify-center rounded-full border border-amber-500 px-5 py-2 text-sm md:text-base font-semibold tracking-[0.25em] text-amber-800 mb-6 text-center">ARTIKEL BUDAYA RUMAH ADAT PAREPARE</p>
+    <h1 class="text-4xl md:text-6xl font-extrabold text-amber-900 leading-tight mb-6">Rumah Adat Parepare</h1>
+    <p class="text-lg md:text-xl text-amber-800 max-w-4xl mx-auto leading-relaxed text-center">Mengenal sejarah, asal-usul, filosofi, ciri arsitektur, dan fungsi Rumah Adat Parepare sebagai representasi budaya Bugis pesisir di kawasan Benteng Somba Opu.</p>
+    <div class="mt-8"><img src="assets/images/06.jpg" alt="Rumah Adat Parepare" class="hero-image w-full max-h-[460px] object-cover"></div>
+  </section>
 
-  <script>
-    document.addEventListener("DOMContentLoaded", () => {
-      const body = document.body;
-      const overlay = document.getElementById("pageOverlay");
+  <h2>1. Pendahuluan</h2>
+  <p>Kawasan Benteng Somba Opu merupakan salah satu situs sejarah penting peninggalan Kerajaan Gowa yang kini difungsikan sebagai kawasan wisata budaya (Sudarwani & Eni, 2020). Benteng ini pada masa lalu berperan sebagai pusat pemerintahan, pertahanan, sekaligus aktivitas perdagangan yang strategis di kawasan timur Indonesia. Seiring berjalannya waktu, fungsi kawasan ini mengalami transformasi dari pusat kekuasaan menjadi ruang publik yang berorientasi pada pelestarian sejarah dan budaya.</p>
+  <p>Selain menyimpan nilai historis yang tinggi, kawasan ini juga dikembangkan sebagai pusat representasi budaya Sulawesi Selatan melalui pembangunan berbagai rumah adat dari beragam etnis (Raditya dkk., 2022). Dalam konteks tersebut, Benteng Somba Opu tidak hanya berfungsi sebagai situs sejarah, tetapi juga sebagai kawasan edukatif yang memperkenalkan keberagaman budaya kepada masyarakat luas.</p>
+  <p>Salah satu rumah adat yang ditampilkan adalah rumah adat dari Parepare, yang merepresentasikan budaya masyarakat Bugis pesisir. Kota Parepare dikenal sebagai wilayah strategis yang memiliki sejarah panjang dalam aktivitas perdagangan dan pelayaran, sehingga budaya masyarakatnya sangat dipengaruhi oleh kehidupan maritim. Hal ini tercermin dalam bentuk dan struktur rumah adat yang adaptif terhadap lingkungan pesisir serta mengutamakan fungsi praktis dan kenyamanan (Amalia, 2014).</p>
+  <p>Kehadiran rumah adat Parepare di kawasan Benteng Somba Opu menjadi bagian penting dalam memperkenalkan kekayaan arsitektur tradisional sekaligus menjaga eksistensi budaya lokal di tengah modernisasi (Annisa, 2014). Rumah adat ini tidak hanya berfungsi sebagai objek wisata, tetapi juga sebagai media edukasi yang memberikan pemahaman kepada masyarakat mengenai nilai-nilai budaya, sistem sosial, dan kearifan lokal masyarakat Bugis.</p>
 
-      const menuBtn = document.getElementById("menuBtn");
-      const menuIcon = document.getElementById("menuIcon");
-      const mobileMenu = document.getElementById("mobileMenu");
-      const menuBackdrop = document.getElementById("menuBackdrop");
+  <h2>2. Latar Belakang Sejarah</h2>
+  <p>Rumah adat Parepare berakar dari kebudayaan masyarakat Bugis yang telah berkembang sejak masa kerajaan-kerajaan di Sulawesi Selatan. Masyarakat Bugis dikenal memiliki sejarah panjang sebagai komunitas pesisir dengan kemampuan adaptasi yang tinggi terhadap lingkungan laut, sehingga aktivitas pelayaran, perdagangan, dan mobilitas antarwilayah menjadi bagian penting dalam kehidupan mereka (Abidin, 1983).</p>
+  <p>Kondisi geografis wilayah pesisir Sulawesi Selatan, termasuk Parepare, turut membentuk karakter masyarakat yang terbuka, dinamis, serta memiliki kemampuan navigasi laut yang baik. Hal ini kemudian berpengaruh pada pola permukiman dan bentuk hunian tradisional yang mereka bangun.</p>
+  <p>Dalam konteks sosial, masyarakat Bugis juga memiliki sistem nilai yang kuat dan terstruktur, yang mengatur hubungan antarindividu dalam masyarakat. Struktur sosial ini tidak hanya mengatur kehidupan sehari-hari, tetapi juga tercermin dalam bentuk kebudayaan material, termasuk rumah adat. Rumah adat tidak hanya berfungsi sebagai tempat tinggal, tetapi juga sebagai simbol identitas keluarga, status sosial, serta representasi nilai-nilai adat yang dijunjung tinggi oleh masyarakat (Koentjaraningrat, 2009).</p>
+  <p>Selain itu, sistem sosial masyarakat Bugis sangat dipengaruhi oleh nilai adat dan struktur budaya tradisional yang telah terbentuk sejak masa lampau. Nilai-nilai seperti <em>siri’ na pacce</em> menjadi landasan utama dalam kehidupan sosial masyarakat Bugis, yang turut memengaruhi cara mereka membangun ruang hidup dan interaksi sosial (Mattulada, 1995).</p>
+  <p>Seiring perkembangan zaman, rumah adat Parepare tetap mempertahankan nilai-nilai tradisional tersebut meskipun mengalami penyesuaian dalam beberapa aspek. Keberadaan rumah adat ini menunjukkan bahwa arsitektur tradisional Bugis bukan hanya produk budaya masa lalu, tetapi juga warisan yang mengandung nilai filosofis, sosial, dan historis yang masih relevan hingga saat ini.</p>
 
-      if (menuBtn && mobileMenu && menuIcon && menuBackdrop) {
-        menuBtn.addEventListener("click", (e) => {
-          e.preventDefault();
-          e.stopPropagation();
+  <h2>3. Asal-Usul Rumah Adat Parepare</h2>
+  <p>Rumah adat Parepare pada dasarnya merupakan bagian dari rumah adat Bugis yang dikenal sebagai rumah panggung. Bentuk rumah panggung ini telah digunakan secara turun-temurun oleh masyarakat Bugis sebagai solusi adaptasi terhadap kondisi lingkungan tropis dan wilayah pesisir di Sulawesi Selatan.</p>
+  <p>Struktur rumah yang ditinggikan dari permukaan tanah berfungsi untuk menghindari banjir, menjaga kebersihan, serta meningkatkan sirkulasi udara di dalam rumah sehingga menciptakan kenyamanan bagi penghuninya (Koentjaraningrat, 2009). Selain itu, konstruksi rumah panggung juga mencerminkan kemampuan masyarakat dalam memanfaatkan sumber daya alam lokal secara bijaksana melalui penggunaan material kayu yang tersedia di lingkungan sekitar.</p>
+  <p>Rumah adat ini tidak hanya berfungsi sebagai tempat tinggal, tetapi juga sebagai pusat kehidupan keluarga yang mencakup berbagai aktivitas sosial, ekonomi, dan budaya. Di dalamnya, nilai-nilai kekeluargaan, musyawarah, serta penghormatan terhadap orang tua sangat dijunjung tinggi dan menjadi bagian penting dalam kehidupan sehari-hari masyarakat Bugis.</p>
+  <p>Dalam masyarakat Bugis, rumah adat juga mencerminkan status sosial pemiliknya. Perbedaan ukuran, bentuk, serta ornamen yang digunakan pada rumah menjadi penanda kedudukan seseorang dalam struktur sosial masyarakat. Semakin besar dan rumit desain sebuah rumah, semakin tinggi pula status sosial pemiliknya.</p>
 
-          mobileMenu.classList.toggle("open");
-          menuBackdrop.classList.toggle("open");
-          body.classList.toggle("menu-open");
+  <h2>4. Makna Budaya dan Filosofi</h2>
+  <p>Rumah adat Parepare mengandung makna filosofis yang mendalam yang tidak hanya terlihat dari bentuk fisiknya, tetapi juga dari konsep ruang yang digunakan dalam kehidupan masyarakat Bugis. Struktur rumah yang terbagi menjadi tiga bagian utama, yaitu bagian bawah atau kolong, bagian tengah atau ruang utama, dan bagian atas atau loteng, mencerminkan pandangan kosmologi masyarakat yang memaknai kehidupan sebagai hubungan yang harmonis antara manusia dengan alam, sesama, dan Tuhan (Mattulada, 1995).</p>
+  <p>Bagian bawah rumah biasanya dimanfaatkan untuk aktivitas yang berkaitan dengan hewan ternak atau penyimpanan barang, yang mencerminkan hubungan manusia dengan alam sebagai sumber kehidupan. Bagian tengah merupakan ruang utama yang digunakan untuk aktivitas keluarga seperti berkumpul, menerima tamu, dan menjalankan kehidupan sosial sehari-hari. Sementara itu, bagian atas atau loteng sering digunakan untuk menyimpan benda-benda penting atau hasil panen, yang sekaligus melambangkan hubungan spiritual manusia dengan Tuhan.</p>
+  <p>Selain memiliki makna filosofis, rumah adat juga berperan sebagai sarana pewarisan nilai-nilai budaya dari generasi ke generasi. Dalam kehidupan masyarakat Bugis, rumah adat menjadi ruang pendidikan informal yang mengajarkan nilai-nilai kebersamaan, gotong royong, penghormatan terhadap adat, serta pentingnya menjaga keseimbangan hidup dalam bermasyarakat (Hidayah, 2023).</p>
 
-          menuIcon.textContent = mobileMenu.classList.contains("open") ? "×" : "☰";
-        });
+  <h2>5. Ciri Khas Arsitektur Rumah Adat Parepare</h2>
+  <div class="box">
+    <ol>
+      <li>Bentuk rumah panggung sebagai adaptasi terhadap lingkungan tropis (Koentjaraningrat, 2009).</li>
+      <li>Material kayu lokal yang mencerminkan kearifan lokal.</li>
+      <li>Atap segitiga atau pelana yang sesuai dengan kondisi iklim.</li>
+      <li>Struktur ruang berlapis yang menunjukkan fungsi sosial dalam keluarga.</li>
+      <li>Ornamen simbolik yang mencerminkan status sosial pemilik rumah.</li>
+    </ol>
+  </div>
+  <p>Ciri-ciri tersebut menunjukkan bahwa arsitektur tradisional tidak hanya mempertimbangkan fungsi praktis, tetapi juga nilai budaya dan estetika (Amin et al., 2021).</p>
 
-        menuBackdrop.addEventListener("click", () => {
-          mobileMenu.classList.remove("open");
-          menuBackdrop.classList.remove("open");
-          body.classList.remove("menu-open");
-          menuIcon.textContent = "☰";
-        });
-      }
+  <h2>6. Fungsi di Kawasan Benteng Somba Opu</h2>
+  <div class="box">
+    <ol>
+      <li>Sebagai media edukasi budaya (Annisa, 2014).</li>
+      <li>Sebagai sarana pelestarian budaya (Sudarwani & Eni, 2020).</li>
+      <li>Sebagai objek wisata budaya (Raditya et al., 2022).</li>
+      <li>Sebagai representasi identitas daerah (Hidayah, 2023).</li>
+    </ol>
+  </div>
+  <p>Keberadaan rumah adat ini memperkuat peran Benteng Somba Opu sebagai kawasan miniatur budaya Sulawesi Selatan.</p>
 
-      const cards = document.querySelectorAll(".carousel-card");
-      const prevBtn = document.getElementById("prevCard");
-      const nextBtn = document.getElementById("nextCard");
+  <h2>7. Kesimpulan</h2>
+  <p>Rumah adat Parepare di kawasan Benteng Somba Opu merupakan representasi penting budaya Bugis yang kaya akan nilai sejarah, filosofi, dan arsitektur. Keberadaannya tidak hanya sebagai objek wisata, tetapi juga sebagai media edukasi dan pelestarian budaya.</p>
+  <p>Melalui pelestarian yang berkelanjutan, rumah adat ini diharapkan dapat terus menjadi simbol identitas budaya yang diwariskan kepada generasi mendatang.</p>
 
-      let activeIndex = 0;
+  <h2>8. Daftar Pustaka</h2>
+  <ul class="references">
+    <li>Abidin, A. Z. (1983). <em>Sejarah Sulawesi Selatan</em>. Ujung Pandang: Hasanuddin University Press.</li>
+    <li>Amalia, A. A. A. A. (2014). Karakteristik arsitektur rumah adat Wajo di kompleks miniatur budaya Sulawesi Selatan Benteng Somba Opu Makassar. <em>Teknosains: Media Informasi Sains dan Teknologi</em>, 8(2), 227–240.</li>
+    <li>Amin, B., Fitrawansyah, F., & Bunawardi, R. S. (2021). Optimalisasi pencahayaan dan penghawaan alami pada rumah adat Mandar. <em>TIMPALAJA: Architecture Student Journals</em>, 3(1), 30–36.</li>
+    <li>Annisa, A. A. (2014). Karakteristik arsitektur rumah adat Wajo di kompleks miniatur budaya Sulawesi Selatan Benteng Somba Opu.</li>
+    <li>Hidayah, N. F. (2023). Nilai-nilai dakwah dalam tradisi mallele boyang pada masyarakat Mandar. <em>SHOUTIKA</em>, 3(2), 60–82.</li>
+    <li>Koentjaraningrat. (2009). <em>Pengantar ilmu antropologi</em>. Jakarta: Rineka Cipta.</li>
+    <li>Mattulada. (1995). <em>Latoa: Satu lukisan analitis terhadap antropologi politik orang Bugis</em>. Ujung Pandang: Hasanuddin University Press.</li>
+    <li>Raditya, M. Y., Sir, M. M., Syarif, E., & Takwim, S. (2022). Peninjauan kembali peta zonasi Benteng Somba Opu dalam upaya perlindungan dan rencana revitalisasi kawasan cagar budaya. <em>Compact: Spatial Development Journal</em>, 1(2).</li>
+    <li>Sudarwani, M. M., & Eni, S. P. (2020). Kajian revitalisasi kawasan Benteng Somba Opu sebagai kawasan bersejarah. <em>Arsitektura: Jurnal Ilmu Arsitektur dan Lingkungan Binaan</em>, 18(2), 185–198.</li>
+  </ul>
+</main>
 
-      function updateCarousel() {
-        cards.forEach((card, index) => {
-          card.classList.remove("is-active", "is-left", "is-right", "is-hidden");
-
-          const total = cards.length;
-          const leftIndex = (activeIndex - 1 + total) % total;
-          const rightIndex = (activeIndex + 1) % total;
-
-          if (index === activeIndex) {
-            card.classList.add("is-active");
-          } else if (index === leftIndex) {
-            card.classList.add("is-left");
-          } else if (index === rightIndex) {
-            card.classList.add("is-right");
-          } else {
-            card.classList.add("is-hidden");
-          }
-        });
-      }
-
-      if (nextBtn && prevBtn && cards.length > 0) {
-        nextBtn.addEventListener("click", (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          activeIndex = (activeIndex + 1) % cards.length;
-          updateCarousel();
-        });
-
-        prevBtn.addEventListener("click", (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          activeIndex = (activeIndex - 1 + cards.length) % cards.length;
-          updateCarousel();
-        });
-
-        cards.forEach((card, index) => {
-          card.addEventListener("click", (e) => {
-            if (index !== activeIndex) {
-              e.preventDefault();
-              e.stopPropagation();
-              activeIndex = index;
-              updateCarousel();
-            }
-          });
-        });
-
-        updateCarousel();
-      }
-
-      const links = document.querySelectorAll('a[href]:not([href^="#"]):not([target="_blank"])');
-
-      links.forEach(link => {
-        link.addEventListener("click", function (e) {
-          const href = this.getAttribute("href");
-
-          if (!href || href.startsWith("javascript:")) return;
-
-          if (this.classList.contains("carousel-card")) {
-            const index = Number(this.dataset.index);
-            if (index !== activeIndex) return;
-          }
-
-          e.preventDefault();
-
-          body.classList.add("is-leaving");
-          if (overlay) overlay.classList.add("is-active");
-
-          setTimeout(() => {
-            window.location.href = href;
-          }, 420);
-        });
-      });
-
-      window.addEventListener("pageshow", () => {
-        body.classList.remove("is-leaving");
-        body.classList.remove("menu-open");
-        if (overlay) overlay.classList.remove("is-active");
+<footer class="mt-20 bg-zinc-900 text-zinc-300">
+  <div class="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 py-8 flex flex-col md:flex-row justify-between gap-3 text-sm">
+    <p>© 2025 · Rumah Adat Parepare</p>
+    <p><a href="https://rifanarrifki1179-dev.github.io/benteng_somba_opu/" target="_blank" class="text-amber-400 hover:text-amber-300 underline underline-offset-4 transition">Benteng Somba Opu</a></p>
+  </div>
+</footer>
+<div id="pageOverlay" class="page-overlay"></div>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const body = document.body;
+  const overlay = document.getElementById("pageOverlay");
+  const menuBtn = document.getElementById("menuBtn");
+  const menuIcon = document.getElementById("menuIcon");
+  const mobileMenu = document.getElementById("mobileMenu");
+  const menuBackdrop = document.getElementById("menuBackdrop");
+  if (menuBtn && mobileMenu && menuIcon && menuBackdrop) {
+    menuBtn.addEventListener("click", (e) => {
+      e.preventDefault(); e.stopPropagation();
+      mobileMenu.classList.toggle("open");
+      menuBackdrop.classList.toggle("open");
+      body.classList.toggle("menu-open");
+      menuIcon.textContent = mobileMenu.classList.contains("open") ? "×" : "☰";
+    });
+    menuBackdrop.addEventListener("click", () => {
+      mobileMenu.classList.remove("open");
+      menuBackdrop.classList.remove("open");
+      body.classList.remove("menu-open");
+      menuIcon.textContent = "☰";
+    });
+  }
+  const heroCards = document.querySelectorAll(".hero-carousel-card");
+  const prevHeroBtn = document.getElementById("prevHeroCard");
+  const nextHeroBtn = document.getElementById("nextHeroCard");
+  let activeHeroIndex = 0;
+  function updateHeroCarousel() {
+    heroCards.forEach((card, index) => {
+      card.classList.remove("is-active", "is-left", "is-right", "is-hidden");
+      const total = heroCards.length;
+      const leftIndex = (activeHeroIndex - 1 + total) % total;
+      const rightIndex = (activeHeroIndex + 1) % total;
+      if (index === activeHeroIndex) card.classList.add("is-active");
+      else if (index === leftIndex) card.classList.add("is-left");
+      else if (index === rightIndex) card.classList.add("is-right");
+      else card.classList.add("is-hidden");
+    });
+  }
+  if (heroCards.length > 0 && prevHeroBtn && nextHeroBtn) {
+    nextHeroBtn.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); activeHeroIndex = (activeHeroIndex + 1) % heroCards.length; updateHeroCarousel(); });
+    prevHeroBtn.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); activeHeroIndex = (activeHeroIndex - 1 + heroCards.length) % heroCards.length; updateHeroCarousel(); });
+    heroCards.forEach((card, index) => {
+      card.addEventListener("click", (e) => {
+        if (index !== activeHeroIndex) { e.preventDefault(); e.stopPropagation(); activeHeroIndex = index; updateHeroCarousel(); }
       });
     });
-  </script>
-
+    updateHeroCarousel();
+  }
+  const links = document.querySelectorAll('a[href]:not([href^="#"]):not([target="_blank"])');
+  links.forEach(link => {
+    link.addEventListener("click", function(e) {
+      const href = this.getAttribute("href");
+      if (!href || href.startsWith("javascript:")) return;
+      if (this.classList.contains("hero-carousel-card")) {
+        const index = Number(this.dataset.index);
+        if (index !== activeHeroIndex) return;
+      }
+      e.preventDefault();
+      body.classList.add("is-leaving");
+      if (overlay) overlay.classList.add("is-active");
+      setTimeout(() => { window.location.href = href; }, 420);
+    });
+  });
+  window.addEventListener("pageshow", () => {
+    body.classList.remove("is-leaving");
+    body.classList.remove("menu-open");
+    if (overlay) overlay.classList.remove("is-active");
+  });
+});
+</script>
 </body>
 </html>
